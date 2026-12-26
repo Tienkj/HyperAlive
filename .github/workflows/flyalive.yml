@@ -1,0 +1,42 @@
+name: FlyAlive
+on:
+  workflow_dispatch:
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Tai va gop ma
+        run: |
+          git clone https://github.com/Tienkj/HyperAlive ha
+          cd ha && git checkout 62595da862e8a00ad8b0ba4d3bdcf96bf45dbfbf
+          cat > patch.py <<'PY_EOF'
+          from pathlib import Path
+          J = Path('app/src/main/java/io/github/askt_clot/hyperalive/')
+          (J/'FlyBurst.java').write_text('package io.github.askt_clot.hyperalive;\n\nimport android.animation.ValueAnimator;\nimport android.content.Context;\nimport android.graphics.*;\nimport android.view.View;\nimport android.view.animation.PathInterpolator;\n\nclass FlyBurst extends View {\n    private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);\n    private float progress = 1f;\n\n    FlyBurst(Context c) { super(c); }\n\n    // Mở khóa: vòng tròn nở từ ống kính ra phủ kín màn hình rồi tan\n    void burst() {\n        ValueAnimator a = ValueAnimator.ofFloat(0f, 1f);\n        a.setDuration(750);\n        a.setInterpolator(new PathInterpolator(0.2f, 0f, 0f, 1f));\n        a.addUpdateListener(v -> { progress = (float) v.getAnimatedValue(); invalidate(); });\n        a.start();\n    }\n\n    @Override protected void onDraw(Canvas c) {\n        if (progress >= 1f) return;\n        float d = getResources().getDisplayMetrics().density;\n        float x = getWidth() / 2f, y = getHeight() * 0.66f;\n            float far = (float) Math.hypot(x, Math.max(y, getHeight() - y));\n            float r = 76 * d + progress * far;\n            int a = (int) (170 * (1 - progress));\n            p.setStyle(Paint.Style.FILL);\n            p.setShader(new RadialGradient(x, y, r,\n                new int[]{0x00FFFFFF, Color.argb(a / 3, 190, 220, 255), Color.argb(a, 255, 255, 255)},\n                new float[]{0.4f, 0.8f, 1f}, Shader.TileMode.CLAMP));\n            c.drawCircle(x, y, r, p);\n            p.setShader(null);\n    }\n}\n', encoding='utf-8')
+          (J/'FlyHook.java').write_text('package io.github.askt_clot.hyperalive;\n\nimport android.view.ViewGroup;\nimport de.robv.android.xposed.*;\n\nclass FlyHook {\n    private static FlyBurst burst;\n\n    static void install(ClassLoader cl) {\n        try {\n            XposedBridge.hookAllConstructors(\n                XposedHelpers.findClass("com.android.systemui.shade.NotificationShadeWindowView", cl),\n                new XC_MethodHook() {\n                    @Override protected void afterHookedMethod(MethodHookParam m) {\n                        ViewGroup root = (ViewGroup) m.thisObject;\n                        root.post(() -> {\n                            burst = new FlyBurst(root.getContext());\n                            root.addView(burst, new ViewGroup.LayoutParams(-1, -1));\n                        });\n                    }\n                });\n            XposedBridge.hookAllMethods(\n                XposedHelpers.findClass("com.android.systemui.keyguard.KeyguardViewMediator", cl),\n                "keyguardGoingAway", new XC_MethodHook() {\n                    @Override protected void beforeHookedMethod(MethodHookParam m) {\n                        if (burst != null) burst.post(() -> burst.burst());\n                    }\n                });\n        } catch (Throwable t) { XposedBridge.log("FlyHook: " + t); }\n    }\n}\n', encoding='utf-8')
+          x = J/'XposedInit.java'
+          s = x.read_text(encoding='utf-8')
+          a = 'SystemUiHook.install(lp.classLoader);'
+          assert a in s
+          x.write_text(s.replace(a, a + '\n                if ("com.android.systemui".equals(lp.packageName)) FlyHook.install(lp.classLoader);'), encoding='utf-8')
+          Path('app/src/main/assets/xposed_init').write_text('io.github.askt_clot.hyperalive.XposedInit\n')
+          g = Path('settings.gradle')
+          s = g.read_text(encoding='utf-8')
+          a = 'mavenCentral()\n    }\n}\n\nrootProject'
+          assert a in s
+          g.write_text(s.replace(a, "mavenCentral()\n        maven { url 'https://api.xposed.info/' }\n    }\n}\n\nrootProject"), encoding='utf-8')
+          PY_EOF
+          python3 patch.py
+      - name: Build APK
+        run: cd ha && gradle assembleDebug --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FlyAlive-apk
+          path: ha/app/build/outputs/apk/debug/*.apk

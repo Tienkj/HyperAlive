@@ -43,6 +43,19 @@ jobs:
           a = 'String dex = stageDex(ctx);'
           assert a in s
           r.write_text(s.replace(a, 'String dex = ctx.getApplicationInfo().sourceDir; // APK nhiều dex'), encoding='utf-8')
+
+          w = J/'root'/'SetWall.java'
+          s = w.read_text(encoding='utf-8')
+          a = 'Class<?>[] types = target.getParameterTypes();'
+          b = 'else if (types[i] == String.class) a[i] = pkg;'
+          assert a in s and b in s
+          pre = """String caller = pkg;
+                      if (android.os.Process.myUid() == 0) {
+                          Class.forName("android.system.Os").getMethod("setuid", int.class).invoke(null, 2000);
+                      }
+                      if (android.os.Process.myUid() == 2000) caller = "com.android.shell";
+                      """
+          w.write_text(s.replace(a, pre + a).replace(b, 'else if (types[i] == String.class) a[i] = caller;'), encoding='utf-8')
           PY_EOF
           python3 patch.py
       - name: Build APK

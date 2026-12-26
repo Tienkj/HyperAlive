@@ -32,6 +32,11 @@ jobs:
           a = 'mavenCentral()\n    }\n}\n\nrootProject'
           assert a in s
           g.write_text(s.replace(a, "mavenCentral()\n        maven { url 'https://api.xposed.info/' }\n    }\n}\n\nrootProject"), encoding='utf-8')
+          w = J/'root'/'SetWall.java'
+          s = w.read_text(encoding='utf-8')
+          i = s.index('Object iwm = wallpaperService();', s.index('public static String set('))
+          k = s.index('return "OK which=', i)
+          w.write_text(s[:i] + 'Object iwm = wallpaperService();\n            StringBuilder seen = new StringBuilder();\n            Method target = null;\n            for (Method m : iwm.getClass().getMethods()) {\n                if (!m.getName().startsWith("setWallpaperComponent")) continue;\n                seen.append(m).append("; ");\n                if (target == null || m.getParameterCount() > target.getParameterCount()) target = m;\n            }\n            if (target == null) {\n                for (Method m : iwm.getClass().getMethods())\n                    if (m.getName().contains("Wallpaper") && m.getName().startsWith("set")) seen.append(m.getName()).append(\' \');\n                return "ERR no setWallpaperComponent*: " + seen;\n            }\n            Class<?>[] types = target.getParameterTypes();\n            Object[] a = new Object[types.length];\n            int ints = 0;\n            for (int i = 0; i < types.length; i++) {\n                if (types[i] == descClass) a[i] = desc;\n                else if (types[i] == componentName) a[i] = cn;\n                else if (types[i] == String.class) a[i] = pkg;\n                else if (types[i] == int.class) a[i] = ints++ == 0 ? which : 0;\n                else if (types[i] == boolean.class) a[i] = false;\n            }\n            target.setAccessible(true);\n            target.invoke(iwm, a);\n' + '            ' + s[k:], encoding='utf-8')
           PY_EOF
           python3 patch.py
       - name: Build APK

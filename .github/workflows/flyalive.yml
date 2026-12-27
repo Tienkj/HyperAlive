@@ -81,6 +81,16 @@ jobs:
                   s = s.replace('"' + k + '"', '"' + val + '"')
               s = s.replace('"M月d日 EEEE"', '"EEEE, d \'tháng\' M"').replace('Locale.CHINESE', 'new Locale("vi", "VN")').replace('Locale.CHINA', 'new Locale("vi", "VN")')
               f.write_text(s, encoding='utf-8')
+
+          import re
+          c = J/'hook'/'NativeOnAodRampCoordinator.java'
+          s = c.read_text(encoding='utf-8')
+          for name in ('install', 'handleSetScreenState', 'handlePrepareColorFade', 'onPowerWakeSignal', 'onPowerSleepSignal'):
+              m = re.search(r'\bstatic\s+(?:synchronized\s+)?(void|boolean)\s+' + name + r'\s*\([^)]*\)\s*\{', s)
+              assert m, name
+              ret = 'return false;' if m.group(1) == 'boolean' else 'return;'
+              s = s[:m.end()] + '\n        if (true) ' + ret + ' // tat hook do sang' + s[m.end():]
+          c.write_text(s, encoding='utf-8')
           PY_EOF
           python3 patch.py
       - name: Build APK

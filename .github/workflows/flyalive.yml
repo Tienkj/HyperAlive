@@ -91,11 +91,38 @@ jobs:
               ret = 'return false;' if m.group(1) == 'boolean' else 'return;'
               s = s[:m.end()] + '\n        if (true) ' + ret + ' // tat hook do sang' + s[m.end():]
           c.write_text(s, encoding='utf-8')
+
+
+          import base64, re
+          Path('app/fly.p12').write_bytes(base64.b64decode('MIIJ9gIBAzCCCawGCSqGSIb3DQEHAaCCCZ0EggmZMIIJlTCCBAIGCSqGSIb3DQEHBqCCA/MwggPvAgEAMIID6AYJKoZIhvcNAQcBMFcGCSqGSIb3DQEFDTBKMCkGCSqGSIb3DQEFDDAcBAiqD46MNqeyFwICCAAwDAYIKoZIhvcNAgkFADAdBglghkgBZQMEASoEEN0TY4iLDWpOS1/dQ0kkqFGAggOAh0fF7cuQWW5O+RqUl1Iqb5fuIrFbXXNnyoCteESiVfZY7TsRdWakfD8D4RCOanlrcj6fwxtdxmN/REXQer08STavI99W/+sFgX6R5kU+CdRNucwufnwGu1EKvuhViZB5hulZGHThZTcNUPEGOMupumVNfPi47+kJHB2et9Uj/m1jhZXIQ49JqmxfbxCPel5QXcVwRdTh1IR38r+FJx83gNRLAuSudkHh+GEEV5aUHx7ysP3OqaQ8bsTzSIbZnoFXFA/PIrUxgA+X+WHVKwwKgFeiuD++AFc9cudyZ8Q0NmRH80ZiM6OG/6arCVN8mWN+exd8bTi+rsF7qMnmXgwC3oLwIPXjJJVq6MfhVeRWZEK0pjuL8KtcHilTQhCamemnOLNNDUGXYd3uezgR3OJQsA5vNWGxg3xSmqLwdh+ygyFShk+D60Xn8CtJp5rv+0VAINA4nDM+QMkubjXF0R/wscTA5qpCsuziw3tsdSZw8lMRdhRXl+fcun38P544dGKawYRah6RQa+Y5wOpRepZ3V+h28McWV9id/m1RMOwbc5ZfzhFYS30xlnhEki9/LVukEqAaGr9r/p5aBouOMC2clKk5vFkwc1i7EX+jMFvBqRq/umUQBHehGl2exJ0+IvP2Gx86bjRilkExTyKRnwEz6crnEmR9k/EAAxELwuKeWSStY2jAEH2PiEwxnVFQPLrxdrslkiyYDEkTrgpNhEKFiSOlBswHrdQiT3lrW5lFuTuC1KzeybzoLb6VlnvN7cVVD6JeJHZBkxy5PnZLLZpEe0Se0X6Z/ipxYYVe/nuJhVEOr4IwZSnMi9+Pb6EOFRWgXw1l/e4V2rPxxo/tYv73TqBFwm4vlxdRaJcwiwzdbrtcI5baBv2gQ80mFnV5+zMkBPcdKqV6+OhMqwqUJ6srMLFfbquUfEWRSe6yeJOSWvRFVwiX6ABTjMTJrx7/0vGbCmAngtzSKxTuftSf3k6Jd89CGa7jhmIPdHn5GFweNeTEmJNW09GBRxkRxsG10Iq+2CGp/3Xtwi/88oMGFaOHF8a7VkQXLIdjUU/XK0GGXOL7ef3/8v/fHYi5s5u5mUbzYLRO1RyAwXBtnS8Xb3kjNDFy/QHoOX0I5TvwWrZ7fz5OSfbG+VyEnX3bPyAROJQCuH52Y1ECWhAYj/GCUG1xn42lsNGi/YlzUy0gDF24DFcwggWLBgkqhkiG9w0BBwGgggV8BIIFeDCCBXQwggVwBgsqhkiG9w0BDAoBAqCCBSEwggUdMFcGCSqGSIb3DQEFDTBKMCkGCSqGSIb3DQEFDDAcBAj+mTDzwsrqLAICCAAwDAYIKoZIhvcNAgkFADAdBglghkgBZQMEASoEEBO+ehTmZNfUdQQoBgCZdX8EggTA5E+INnhuQbwLA0C+mDXaM9lima3HZhZaQ/8rVMoSRI7hs3p+z/y+Mrhw3zVea0xj22fUTJWiHQklSpoOLKqf3IJWZuKb0qmLVIJb1BzV2QbfXI4nc3Tro2cJDYfV/77vn+beqV8shsk+wJL0T7kuO872OpkkM1IiBDjb1UiXl98IklF4gxb3Itr99Mj4ql0MCFAnhD9A0TNuK/zDd4AZjGQcj50Mro2X53vW6MukZUhR/eZATFcpzBsW34xDaTKDo3tlOj3uPDMhQ9YBu6IONsXLlcUmIaxmpvFZqR3ax5vbcP1bQq8b6O3suRUNRD+XLMXXL8cj8xm1+1RXk2QJBAy2biQrTxw29XW9erQB099ZMni41soDNHEtxbs0nXu/U0Cw1LhJ1kZ63TZzHWf4Ixb0qMJIMzOSh2cbIF/wORWw7oQczdHaeJ8bc1fz+gKbas7WMMTaQWJ5vl6crQ1mATYdZNkG1+QRznI4tcT2eFQ8vrCTvbH8jQoOr6jeLHmXbCDbZv63esfsQ/YMIlUr2NaY2vjAaHJNOebve36jZY1VyXu5FCh1ox4niPT4yuD/oYBCHvcHMmbuF00iJcH/9syL2TqMoEKnkvZyMe4rKy6Pycj2OE2Xwbo0ZQl1YztcCdmkNkXk0xdU0Ybxvl9Gplj7iDsyPb18/oBAgakniWb4LRi8aXKSZ1+mHvqAQXOevhvlm4ny4HFD/qqlTiNv/ctMMRZKXGMh2gZGjkREnxTYybmEKiT9//DFR8962APTyEHK5KEZmNsfGqVn/sMgg9gsShSn8ut5gfn4B22DVWPLHC4bcZqtyjHvunKG/6PyVJx/TtxGc6w7ZTYIbvQRQQFtAV0zvnBZPGI0q2bI9wVQnH2UVaOwR4xiXlKurKVamROYDM1j7yaLaJ+s2nuYg5RjIkwA9BTBZNTkTdkAUL1PV0v8FgHVqcBLuqKeUCEYUaiDmtLh9bN3azDi2NtglRE/iy/wwreJHUZpEtndHWQkDH7FhvEHASvurtwDT/m5tESG2MPtcVaupkOLoP2OCFqrO+Q8CwFyX8NlwtRERtEo2SNjVPjWs3107ykSKX/RQVr7A24V+1qyFJxYQbvtw6qYCk3Mvl/qOI9K+H+GHYhtHHktzWv5NLR2YM7YaJQeeDZfdD+r/k3CvnD3PFyLCAZ3hums+ukS+g5a5J1FkRzUp1HSh2p3CVFZZRv+2t5I8LdFtFTzL8A14rUPlw9B8x6lPUVZvTW1wrsfAF7xEpIF58ooK8DVI1GvByxX0zTvMQgTxb85T3I+uo9NKM4SDDo6u6Ub9vZDbgbAwHh4nBhLAXqy6KjqQCIpmHKijIRJLT1Njj+/zDgSW9xC4g9a1H+r2F2yRLVLH97URIh4BbqHYbvjKlCWBOybJoiKktPqrTs4nfP7DJnS6ebHire0O8DmjeT1v1PNtR+dLaHbeaxb3e5+DrhUPEyR1SvseIHY/k8IzkT/qk0d2HXKbzWh22j0E5h9oJTC/0d5r845E27ACQguLLr1SeEvH3sriLlU1jmKlr6WEnI/Y2UPw/ewyYZFFnZQGzNT+IquFUlF4ECyN6CzsgED5waARbjz1C4XdDuh47iZF+/EYy9dpF/WSDE8MBUGCSqGSIb3DQEJFDEIHgYAZgBsAHkwIwYJKoZIhvcNAQkVMRYEFMs6Fi/w/NDoeN2gFT3EO7KqExhkMEEwMTANBglghkgBZQMEAgEFAAQgNjJtJO9AvmFTeDfFELf50x82PxaNsAIASXaHut4LJkQECEi1atE8Bcw6AgIIAA=='))
+          g = Path('app/build.gradle')
+          g.write_text(g.read_text(encoding='utf-8') + """
+          android {
+              signingConfigs { fly { storeFile file('fly.p12'); storeType 'pkcs12'; storePassword 'flyalive'; keyAlias 'fly'; keyPassword 'flyalive' } }
+              buildTypes { release { signingConfig signingConfigs.fly; debuggable false; minifyEnabled false } }
+              lint { checkReleaseBuilds false }
+          }
+          """, encoding='utf-8')
+
+          # bot ghi log
+          (J/'Quiet.java').write_text('package io.github.askt_clot.hyperalive;\npublic final class Quiet {\n    public static int i(String t, String m) { return 0; }\n    public static int d(String t, String m) { return 0; }\n}\n', encoding='utf-8')
+          for f in J.rglob('*.java'):
+              if f.name in ('Quiet.java', 'ModuleDiagLog.java'): continue
+              s = f.read_text(encoding='utf-8')
+              n = re.sub(r'(?<![\w.])(?:android\.util\.)?Log\.([id])\(', r'io.github.askt_clot.hyperalive.Quiet.\1(', s)
+              if n != s: f.write_text(n, encoding='utf-8')
+
+          # cong tac khan cap cho System Framework
+          x = J/'XposedInit.java'
+          s = x.read_text(encoding='utf-8')
+          a = 'SystemServerHook.install(lp.classLoader);'
+          assert a in s
+          x.write_text(s.replace(a, 'if (!"1".equals(String.valueOf(de.robv.android.xposed.XposedHelpers.callStaticMethod(de.robv.android.xposed.XposedHelpers.findClass("android.os.SystemProperties", null), "get", "persist.flyalive.nosys")))) ' + a), encoding='utf-8')
           PY_EOF
           python3 patch.py
       - name: Build APK
-        run: cd ha && gradle assembleDebug --stacktrace
+        run: cd ha && gradle assembleRelease --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: FlyAlive-apk
-          path: ha/app/build/outputs/apk/debug/*.apk
+          path: ha/app/build/outputs/apk/release/*.apk

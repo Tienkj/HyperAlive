@@ -91,12 +91,6 @@ jobs:
               ret = 'return false;' if m.group(1) == 'boolean' else 'return;'
               s = s[:m.end()] + '\n        if (true) ' + ret + ' // tat hook do sang' + s[m.end():]
           c.write_text(s, encoding='utf-8')
-
-          x = J/'XposedInit.java'
-          s = x.read_text(encoding='utf-8')
-          a = 'SystemServerHook.install(lp.classLoader);'
-          assert a in s
-          x.write_text(s.replace(a, '/* bo hook System Framework: tranh ket do sang */'), encoding='utf-8')
           PY_EOF
           python3 patch.py
       - name: Build APK
